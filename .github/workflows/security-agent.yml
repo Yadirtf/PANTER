@@ -1,0 +1,93 @@
+name: Security agent (DAST)
+
+# Ejecuta el agente de seguridad (@panter/security-agent) contra un objetivo vivo de PANTER y
+# publica los hallazgos en la pestaña Security (code scanning, formato SARIF).
+# - Manual (workflow_dispatch) con el objetivo como entrada.
+# - Programado: lunes 06:00 UTC contra staging.
+# El agente corre en modo seguro (sin ráfagas ni envíos reales) y solo ataca hosts de PANTER.
+# Las pruebas unitarias del propio agente las corre el workflow CI (es un paquete del monorepo).
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: URL del objetivo (host de PANTER)
+        type: string
+        default: https://panter-api-staging.panter.workers.dev
+      fail_on:
+        description: Severidad mínima para fallar el job
+        type: choice
+        options: [low, medium, high, critical]
+        default: high
+  schedule:
+    - cron: '0 6 * * 1'
+
+concurrency:
+  group: security-agent-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  scan:
+    name: Escanear ${{ inputs.target || 'staging' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TARGET: ${{ inputs.target || 'https://panter-api-staging.panter.workers.dev' }}
+      FAIL_ON: ${{ inputs.fail_on || 'high' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Ejecutar el agente (SARIF + Markdown)
+        id: scan
+        continue-on-error: true
+        run: |
+          set +e
+          pnpm --filter @panter/security-agent exec \
+            tsx bin/security-agent.ts \
+            --target "$TARGET" \
+            --format sarif \
+            --output "$RUNNER_TEMP/security.sarif" \
+            --fail-on "$FAIL_ON" \
+            --quiet
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+          pnpm --filter @panter/security-agent exec \
+            tsx bin/security-agent.ts \
+            --target "$TARGET" \
+            --format markdown \
+            --output "$RUNNER_TEMP/security.md" \
+            --fail-on "$FAIL_ON" \
+            --quiet || true
+
+      - name: Publicar hallazgos en code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ${{ runner.temp }}/security.sarif
+          category: panter-security-agent
+
+      - name: Guardar reporte Markdown
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-report
+          path: ${{ runner.temp }}/security.md
+          if-no-files-found: ignore
+
+      - name: Fallar si hubo hallazgos por encima del umbral
+        if: steps.scan.outputs.exit != '0'
+        run: |
+          echo "El agente encontró hallazgos con severidad >= $FAIL_ON." >&2
+          exit 1

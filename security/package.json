@@ -1,0 +1,22 @@
+{
+  "name": "@panter/security-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Agente de pruebas de seguridad (DAST) que ataca la API de PANTER y reporta vulnerabilidades",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "scan": "tsx bin/security-agent.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.0"
+  }
+}
