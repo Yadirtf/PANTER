@@ -796,7 +796,40 @@ pnpm --filter @panter/web dev            # terminal 3 → http://localhost:3000
 | La web muestra la API como caída                                      | `NEXT_PUBLIC_API_URL` con error o con `/` al final; corrígela y relanza **Deploy web**                         |
 | La primera consulta tarda 1–2 s                                       | Neon se suspende tras unos minutos sin uso (aceptado en pruebas, especificación §9)                           |
 | `/routes` o `/fares/estimate` responden `503 ROUTING_UNAVAILABLE`     | Falta el secreto `ORS_API_KEY` (log `routing_not_configured`) o ORS sin cuota (sección M2 · Rutas)            |
+| `/ws/driver` o `/drivers/nearby` responden `503`                      | Faltan los secretos `JWT_PUBLIC_KEY` (realtime) o `INTERNAL_API_KEY` (ambos Workers): ver sección M3          |
 | El teléfono dice "conflicto de firma"                                 | Ver [app/README.md](../app/README.md)                                                                         |
+
+## M3 · Rastreo en vivo (HU-501)
+
+El WebSocket del conductor (`panter-realtime` → `GET /ws/driver`) y la consulta de conductores
+cercanos (`panter-api` → `GET /drivers/nearby`, solo DISPATCHER/ADMIN) necesitan **dos secretos**:
+
+| Secreto           | Dónde                              | Valor                                                                 |
+| ----------------- | ---------------------------------- | --------------------------------------------------------------------- |
+| `JWT_PUBLIC_KEY`  | `panter-realtime` (cada ambiente)  | La **misma** llave pública SPKI que ya usa `panter-api` (M1.4).        |
+| `INTERNAL_API_KEY`| `panter-api` **y** `panter-realtime` | Una cadena aleatoria (`openssl rand -hex 32`), **igual en los dos**.  |
+
+```bash
+# Llave pública (reutiliza jwt-public.pem de M1.4) en realtime, por ambiente:
+pnpm exec wrangler secret put JWT_PUBLIC_KEY --env staging    --config api/realtime/wrangler.jsonc < jwt-public.pem
+pnpm exec wrangler secret put JWT_PUBLIC_KEY --env production --config api/realtime/wrangler.jsonc < jwt-public.pem
+
+# Clave interna compartida (genérala una vez y usa el MISMO valor en ambos Workers):
+INTERNAL=$(openssl rand -hex 32)
+for cfg in api/core/wrangler.jsonc api/realtime/wrangler.jsonc; do
+  for env in staging production; do
+    printf '%s' "$INTERNAL" | pnpm exec wrangler secret put INTERNAL_API_KEY --env "$env" --config "$cfg"
+  done
+done
+```
+
+También puedes cargarlos desde el panel de Cloudflare (cada Worker → **Settings** → **Variables and
+Secrets**). Sin ellos no se cae el resto del servicio: `GET /ws/driver` responde **503** y
+`GET /drivers/nearby` responde **503 TRACKING_UNAVAILABLE** (el log del Worker dice qué falta);
+`/health` sigue en verde.
+
+La app conecta el WebSocket con el access token en la cabecera `Authorization` o, en navegador,
+como subprotocolo `bearer.<token>`. El conductor sale del índice tras **60 s** sin enviar posición.
 
 ## Qué me envías cuando termines
 

@@ -61,5 +61,7 @@ export const ApiErrorCode = {
   AREA_NAME_TAKEN: 'AREA_NAME_TAKEN',
   PLACE_SLUG_TAKEN: 'PLACE_SLUG_TAKEN',
   INVALID_POLYGON: 'INVALID_POLYGON',
+  // Tiempo real (E5): el servicio de rastreo (panter-realtime) no respondió o no está configurado
+  TRACKING_UNAVAILABLE: 'TRACKING_UNAVAILABLE',
 } as const;
 export type ApiErrorCode = (typeof ApiErrorCode)[keyof typeof ApiErrorCode];

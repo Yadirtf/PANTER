@@ -42,6 +42,8 @@ export default defineConfig({
         'src/modules/pricing/domain/**': { statements: 95, branches: 95, functions: 95, lines: 95 },
         // E15 · HU-308, HU-310: catálogo geográfico (barrios, veredas y lugares).
         'src/modules/catalog/**': M2_CRITICAL,
+        // M3 · HU-501: rastreo en vivo (consulta de conductores cercanos).
+        'src/modules/tracking/**': M2_CRITICAL,
       },
     },
     projects: [

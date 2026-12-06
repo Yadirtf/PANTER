@@ -9,6 +9,12 @@
   "vars": {
     "APP_VERSION": "dev",
     "GIT_COMMIT": "dev",
+    // Solo para las pruebas (entorno por defecto de vitest). En staging/production, JWT_PUBLIC_KEY
+    // e INTERNAL_API_KEY se cargan como SECRETOS (`wrangler secret put ... --env <ambiente>`) y
+    // no se versionan. La llave pública de abajo es una pareja de prueba desechable (no es secreta)
+    // y su privada solo vive en api/realtime/test/fixtures/jwt.ts.
+    "JWT_PUBLIC_KEY": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoin5hok81s/wYE8+MKNU\n3HDFqCxDrQ3apj2Rlc4K7UKa1IqwBV/GVEJd0qXMxp9qZzWIvQ5qUjJec3m/U6II\nL9ZVRZCoHqmHfDrH0TQBWHF6E7NYF5x0jVQQNR3uq9z95epCv7Abw4uEu47xHrJ/\nB2mvAz06e+7zczNeAmWRUImIV4KEkAAitttDJI8FGSKMQ9SgUHiSsf1F1/M9/PEe\nLhkgAFUUPPjq5oDaPtC8gPmMC/DAr1Vh2fa5vf+VLB2O+Np34StnoGetI9QsrhaL\nHCqHFsQoI/TU7IORy1AcMsgKdEvCl1qrI+HROPIZvC+nxQTminumH277dkqDJ2i5\nBwIDAQAB\n-----END PUBLIC KEY-----\n",
+    "INTERNAL_API_KEY": "test-internal-key",
   },
   "durable_objects": {
     "bindings": [

@@ -5,3 +5,4 @@ packages:
   - app
   - packages/contracts
   - packages/map-style
+  - tools/security-agent

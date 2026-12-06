@@ -1,5 +1,7 @@
 import type { Env } from './env';
 import { buildHealth } from './modules/health/domain/health';
+import { handleDriverSocket } from './modules/tracking/http/driver-socket';
+import { handleInternalNearby } from './modules/tracking/http/nearby';
 
 export { DriverTracker } from './objects/driver-tracker';
 export { OpsHub } from './objects/ops-hub';
@@ -12,6 +14,16 @@ export default {
 
     if (request.method === 'GET' && url.pathname === '/health') {
       return Response.json(buildHealth(env.APP_VERSION, env.GIT_COMMIT));
+    }
+
+    // HU-501: WebSocket de rastreo del conductor (autenticado con JWT en modo driver).
+    if (request.method === 'GET' && url.pathname === '/ws/driver') {
+      return handleDriverSocket(request, env);
+    }
+
+    // HU-501: consulta interna de conductores cercanos (solo panter-api por Service Binding).
+    if (request.method === 'GET' && url.pathname === '/internal/drivers/nearby') {
+      return handleInternalNearby(request, env);
     }
 
     if (request.method === 'GET' && url.pathname === '/ws/ops') {
