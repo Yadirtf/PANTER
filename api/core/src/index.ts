@@ -32,6 +32,7 @@ import { healthRoutes } from './modules/health/http/routes';
 import { tilesRoutes, type TilesFactories } from './modules/tiles/http/routes';
 import { createRouter } from './shared/http/create-app';
 import { corsMiddleware } from './shared/http/cors';
+import { securityHeaders } from './shared/http/security-headers';
 import { errorHandler, notFoundHandler } from './shared/http/errors';
 import { ErrorSchema } from './shared/http/schemas';
 
@@ -82,6 +83,8 @@ export function createApp(overrides: Partial<AppDeps> = {}) {
   // Mapa base (HU-301): antes del CORS restringido porque /tiles tiene CORS abierto propio.
   app.route('/', tilesRoutes(deps.tiles));
   app.use('*', corsMiddleware());
+  // Cabeceras de seguridad en todas las respuestas (menos /tiles, montado arriba).
+  app.use('*', securityHeaders());
 
   app.route('/', healthRoutes(buildGetHealth));
   app.route('/', authRoutes(deps.auth));
