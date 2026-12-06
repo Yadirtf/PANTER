@@ -121,7 +121,7 @@ describe('GET /routes', () => {
 
     expect(ors.calls).toHaveLength(1);
     const call = ors.calls[0]!;
-    expect(call.url).toBe('https://api.openrouteservice.org/v2/directions/driving-car');
+    expect(call.url).toBe('https://api.heigit.org/openrouteservice/v2/directions/driving-car');
     expect(call.init.method).toBe('POST');
     expect((call.init.headers as Record<string, string>).authorization).toBe('ors-test-key');
     expect(JSON.parse(call.init.body as string)).toEqual({
