@@ -4,7 +4,11 @@ import { shortestOf, type ProviderRoute } from '../domain/route';
 
 export type FetchLike = (input: string, init: RequestInit) => Promise<Response>;
 
-export const ORS_BASE_URL = 'https://api.openrouteservice.org';
+/**
+ * Host de la API de ORS. HeiGIT retiró api.openrouteservice.org el 2026-11-24 (responde 410
+ * Gone): los mismos servicios y claves siguen en api.heigit.org/openrouteservice.
+ */
+export const ORS_BASE_URL = 'https://api.heigit.org/openrouteservice';
 /** Timeout corto: el usuario espera la ruta en la pantalla y ORS suele responder en < 1 s. */
 export const ORS_TIMEOUT_MS = 5_000;
 
