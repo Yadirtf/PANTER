@@ -38,6 +38,12 @@ export const PANTER_API_ENDPOINTS: readonly ApiEndpoint[] = [
   { method: 'POST', path: '/fares/estimate', auth: 'required', summary: 'Estimado de tarifa' },
   { method: 'GET', path: '/areas', auth: 'required', summary: 'Barrios y veredas' },
   { method: 'GET', path: '/places', auth: 'required', summary: 'Lugares de interés' },
+  {
+    method: 'GET',
+    path: '/drivers/nearby',
+    auth: 'required',
+    summary: 'Conductores cercanos (HU-501)',
+  },
   { method: 'GET', path: '/admin/users', auth: 'required', summary: 'Usuarios (ADMIN)' },
   { method: 'GET', path: '/admin/fares', auth: 'required', summary: 'Tarifas (ADMIN)' },
   { method: 'GET', path: '/admin/drivers', auth: 'required', summary: 'Conductores (ADMIN)' },

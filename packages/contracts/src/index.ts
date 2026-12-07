@@ -6,6 +6,8 @@ export * from './consent';
 export * from './admin';
 export * from './privacy-policy';
 export * from './geo';
+export * from './geohash';
+export * from './tracking';
 export * from './places';
 export * from './drivers';
 export * from './fares';

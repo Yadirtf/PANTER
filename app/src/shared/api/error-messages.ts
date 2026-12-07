@@ -63,6 +63,9 @@ export const ERROR_MESSAGES: Record<AppErrorCode, string> = {
   PLACE_SLUG_TAKEN: 'Ya existe un lugar con ese identificador.',
   INVALID_POLYGON:
     'El polígono no es válido: revisa que no se cruce y esté en la zona de servicio.',
+  // Tiempo real
+  TRACKING_UNAVAILABLE:
+    'No pudimos conectar con el rastreo en vivo en este momento. Intenta de nuevo en unos segundos.',
 };
 
 /** Mensaje para mostrar al usuario a partir de un error normalizado `{ code }`. */

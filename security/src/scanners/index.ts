@@ -11,6 +11,7 @@ import { injectionScanner } from './injection';
 import { jwtTamperingScanner } from './jwt-tampering';
 import { pathTraversalScanner } from './path-traversal';
 import { rateLimitScanner } from './rate-limit';
+import { realtimeTrackingScanner } from './realtime-tracking';
 import { securityHeadersScanner } from './security-headers';
 
 /** Todos los escáneres disponibles, en el orden en que se ejecutan. */
@@ -24,6 +25,7 @@ export const ALL_SCANNERS: readonly Scanner[] = [
   errorDisclosureScanner,
   httpMethodsScanner,
   rateLimitScanner,
+  realtimeTrackingScanner,
 ];
 
 /** Devuelve los escáneres cuyo nombre esté en `names` (o todos si `names` está vacío). */

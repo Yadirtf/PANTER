@@ -11,6 +11,11 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@panter/contracts": "workspace:*",
+    "jose": "^6.2.17",
+    "zod": "^4.6.7"
+  },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.8.1",
     "@cloudflare/workers-types": "^5.20261112.1",

@@ -29,6 +29,9 @@
     // kid de la llave JWT (HU-103). Llaves en los secretos JWT_PRIVATE_KEY y JWT_PUBLIC_KEY.
     "JWT_KID": "panter-dev",
     // M2 · HU-305: la API key de OpenRouteService es el secreto ORS_API_KEY (no una var).
+    // M3 · HU-501: clave interna hacia panter-realtime. Valor de PRUEBAS; en staging/production
+    // es el secreto INTERNAL_API_KEY, con el mismo valor en ambos Workers.
+    "INTERNAL_API_KEY": "test-internal-key",
   },
   // MARCADOR: reemplazar por el ID real (`wrangler kv namespace create panter-kv`).
   // En `wrangler dev` y en las pruebas el KV es simulado por Miniflare y el ID no importa.

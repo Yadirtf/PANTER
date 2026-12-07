@@ -25,6 +25,13 @@ export interface Env {
   /** Service binding al Worker panter-realtime. */
   REALTIME: Fetcher;
   /**
+   * Secreto (HU-501): clave compartida con panter-realtime para la consulta interna de cercanía
+   * (GET /drivers/nearby → realtime /internal/drivers/nearby). Se carga con
+   * `wrangler secret put INTERNAL_API_KEY --env <ambiente>` en ambos Workers con el mismo valor.
+   * Sin ella, GET /drivers/nearby responde 503 TRACKING_UNAVAILABLE.
+   */
+  INTERNAL_API_KEY?: string;
+  /**
    * Secreto: cadena de conexión de Neon de la rama del ambiente (staging → rama `staging`,
    * production → rama `main`). Se carga con `wrangler secret put DATABASE_URL --env <ambiente>`
    * y en local con `.dev.vars`. Opcional en el tipo porque las pruebas de Workers y los

@@ -8,6 +8,8 @@ export type ReportFormat = 'console' | 'json' | 'markdown' | 'sarif';
 
 export interface AgentConfig {
   readonly target: string;
+  /** URL del Worker de tiempo real (panter-realtime), para los escáneres de rastreo (HU-501). */
+  readonly realtimeTarget?: string;
   readonly allowHosts: readonly string[];
   readonly safeMode: boolean;
   readonly accessToken?: string;
@@ -80,6 +82,7 @@ export function parseConfig(argv: readonly string[], env: NodeJS.ProcessEnv = {}
 
   return {
     target,
+    realtimeTarget: args.get('realtime') ?? env.PANTER_REALTIME_TARGET,
     allowHosts,
     safeMode: !flags.has('unsafe'),
     accessToken: args.get('token') ?? env.PANTER_ACCESS_TOKEN,
@@ -98,6 +101,7 @@ Uso:
 
 Opciones:
   --target <url>        Objetivo (o PANTER_TARGET). Solo hosts de PANTER o --allow-host.
+  --realtime <url>      Worker panter-realtime (o PANTER_REALTIME_TARGET), para el rastreo (HU-501).
   --allow-host <host>   Autoriza un host extra (repetible).
   --token <jwt>         Access token para probar rutas autenticadas (o PANTER_ACCESS_TOKEN).
   --only <a,b>          Ejecuta solo estos escáneres (por nombre).

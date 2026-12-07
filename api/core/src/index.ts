@@ -24,6 +24,9 @@ import {
 import { buildAreaFactories, buildPlaceFactories } from './composition/catalog';
 import { areaRoutes, type AreaFactories } from './modules/catalog/http/area-routes';
 import { placeRoutes, type PlaceFactories } from './modules/catalog/http/place-routes';
+// M3 · HU-501 (rastreo en vivo)
+import { buildTrackingFactories } from './composition/tracking';
+import { trackingRoutes, type TrackingFactories } from './modules/tracking/http/routes';
 import { adminRoutes, type AdminFactories } from './modules/admin/http/routes';
 import { consentRoutes, type ConsentFactories } from './modules/consent/http/routes';
 import { meRoutes } from './modules/auth/http/me-routes';
@@ -56,6 +59,8 @@ export interface AppDeps {
   areas: AreaFactories;
   /** E15 · HU-310 */
   places: PlaceFactories;
+  /** M3 · HU-501 */
+  tracking: TrackingFactories;
 }
 
 /**
@@ -75,6 +80,7 @@ export function createApp(overrides: Partial<AppDeps> = {}) {
     pricing: overrides.pricing ?? buildPricingFactories(),
     areas: overrides.areas ?? buildAreaFactories(),
     places: overrides.places ?? buildPlaceFactories(),
+    tracking: overrides.tracking ?? buildTrackingFactories(),
   };
   const app = createRouter();
 
@@ -105,6 +111,8 @@ export function createApp(overrides: Partial<AppDeps> = {}) {
   app.route('/', areaRoutes(deps.areas, requireAuth));
   // E15 · HU-310: /places y /admin/places
   app.route('/', placeRoutes(deps.places, requireAuth));
+  // M3 · HU-501: GET /drivers/nearby (flota en vivo para despacho/admin)
+  app.route('/', trackingRoutes(deps.tracking, requireAuth));
 
   app.openAPIRegistry.register('Error', ErrorSchema);
   // Esquema de seguridad de las rutas protegidas con requireAuth (/me, /admin…).

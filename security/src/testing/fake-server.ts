@@ -76,6 +76,7 @@ export function securePanterHandler(): FakeHandler {
     '/fares/estimate',
     '/areas',
     '/places',
+    '/drivers/nearby',
     '/admin/users',
     '/admin/fares',
     '/admin/drivers',

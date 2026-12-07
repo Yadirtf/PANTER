@@ -29,6 +29,7 @@ pnpm --filter @panter/security-agent scan --target http://localhost:8787 \
 | Opción             | Descripción                                                                                    |
 | ------------------ | ---------------------------------------------------------------------------------------------- |
 | `--target <url>`   | Objetivo (o variable `PANTER_TARGET`). Solo hosts de PANTER o `--allow-host`.                  |
+| `--realtime <url>` | Worker panter-realtime (o `PANTER_REALTIME_TARGET`), para el escáner de rastreo (HU-501).      |
 | `--allow-host <h>` | Autoriza un host extra (repetible).                                                            |
 | `--token <jwt>`    | Access token para probar rutas autenticadas (o `PANTER_ACCESS_TOKEN`).                         |
 | `--only <a,b>`     | Ejecuta solo estos escáneres por nombre.                                                       |
@@ -45,17 +46,18 @@ de uso (objetivo inválido o host no autorizado).
 
 Un escáner por clase de vulnerabilidad (`src/scanners/`, un archivo cada uno):
 
-| Escáner            | Clase (OWASP/CWE)                         | Qué comprueba                                                                                   |
-| ------------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `security-headers` | API8:2023 / Secure Headers                | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, HSTS, fingerprint del servidor. |
-| `cors`             | API8:2023 / CWE-942                       | Reflejo de orígenes arbitrarios y comodín con credenciales.                                     |
-| `auth-enforcement` | API1/API5:2023 / CWE-285                  | Rutas protegidas accesibles sin token o con token forjado.                                      |
-| `jwt-tampering`    | API2:2023 / CWE-347                       | `alg:none` y confusión de algoritmo RS256→HS256 (con la llave del JWKS).                        |
-| `path-traversal`   | CWE-22                                    | Acceso fuera de la lista blanca de `/tiles`.                                                    |
-| `injection`        | CWE-89 / API8:2023                        | Inyección SQL/NoSQL detectada por errores del motor en la respuesta.                            |
-| `error-disclosure` | CWE-209                                   | Trazas de pila, rutas del sistema o secretos filtrados en errores.                              |
-| `http-methods`     | CWE-650                                   | Métodos peligrosos habilitados (TRACE).                                                         |
-| `rate-limit`       | API4:2023 / CWE-307 (solo con `--unsafe`) | Ausencia de límite de frecuencia en autenticación.                                              |
+| Escáner             | Clase (OWASP/CWE)                           | Qué comprueba                                                                                    |
+| ------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `security-headers`  | API8:2023 / Secure Headers                  | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, HSTS, fingerprint del servidor.  |
+| `cors`              | API8:2023 / CWE-942                         | Reflejo de orígenes arbitrarios y comodín con credenciales.                                      |
+| `auth-enforcement`  | API1/API5:2023 / CWE-285                    | Rutas protegidas accesibles sin token o con token forjado.                                       |
+| `jwt-tampering`     | API2:2023 / CWE-347                         | `alg:none` y confusión de algoritmo RS256→HS256 (con la llave del JWKS).                         |
+| `path-traversal`    | CWE-22                                      | Acceso fuera de la lista blanca de `/tiles`.                                                     |
+| `injection`         | CWE-89 / API8:2023                          | Inyección SQL/NoSQL detectada por errores del motor en la respuesta.                             |
+| `error-disclosure`  | CWE-209                                     | Trazas de pila, rutas del sistema o secretos filtrados en errores.                               |
+| `http-methods`      | CWE-650                                     | Métodos peligrosos habilitados (TRACE).                                                          |
+| `rate-limit`        | API4:2023 / CWE-307 (solo con `--unsafe`)   | Ausencia de límite de frecuencia en autenticación.                                               |
+| `realtime-tracking` | API2/API8:2023 / CWE-306 (con `--realtime`) | panter-realtime: `/internal/drivers/nearby` sin clave interna y `/ws/driver` sin token (HU-501). |
 
 ## Cómo reporta
 

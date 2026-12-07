@@ -5,7 +5,7 @@
  */
 import { type Finding, type Severity, meetsThreshold, severityRank } from './finding';
 import type { HttpProbe } from './http';
-import type { ScanContext, Scanner } from './scanner';
+import type { RealtimeAccess, ScanContext, Scanner } from './scanner';
 import type { Target } from './target';
 import { PANTER_API_ENDPOINTS, type ApiEndpoint } from '../endpoints';
 
@@ -36,6 +36,7 @@ export interface EngineOptions {
   readonly http: HttpProbe;
   readonly scanners: readonly Scanner[];
   readonly endpoints?: readonly ApiEndpoint[];
+  readonly realtime?: RealtimeAccess;
   readonly log?: (message: string) => void;
   readonly now?: () => Date;
 }
@@ -48,6 +49,7 @@ export async function runScan(options: EngineOptions): Promise<ScanResult> {
     target: options.target,
     http: options.http,
     endpoints: options.endpoints ?? PANTER_API_ENDPOINTS,
+    ...(options.realtime ? { realtime: options.realtime } : {}),
     log,
   };
 
